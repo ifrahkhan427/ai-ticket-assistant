@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticket Assistant</title>
+<style>
+  :root { --bg:#eef3f1; --card:#fff; --ink:#152b27; --brand:#0f6b5c; color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#101a18; --card:#1b2a27; --ink:#e6f0ed; --brand:#2a8c79; color-scheme: dark; } }
+  body { font-family: system-ui, sans-serif; background:var(--bg); color:var(--ink); max-width:560px; margin:0 auto; padding:16px; }
+  #log { display:flex; flex-direction:column; gap:10px; height:62vh; overflow-y:auto; }
+  .msg { background:var(--card); padding:10px 14px; border-radius:14px; white-space:pre-wrap; align-self:flex-start; max-width:85%; }
+  .me { background:var(--brand); color:#fff; align-self:flex-end; }
+  a { color:inherit; }
+  form { display:flex; gap:8px; margin-top:12px; }
+  input { flex:1; padding:12px; font-size:1rem; background:var(--card); color:var(--ink); border:1px solid var(--brand); border-radius:10px; }
+  button { padding:12px 18px; background:var(--brand); color:#fff; border:0; border-radius:10px; }
+</style>
+<h1>Ticket Assistant</h1>
+<p><a href="/find" target="_blank">Find my ticket</a></p>
+<div id="log"></div>
+<form id="f">
+  <input id="t" placeholder="Ask about events" autocomplete="off" dir="auto" aria-label="Message">
+  <button>Send</button>
+</form>
+<script>
+  const sessionId = Math.random().toString(36).slice(2) + Date.now();
+  function add(text, cls = '') {
+    const div = document.createElement('div');
+    div.className = 'msg ' + cls;
+    div.dir = 'auto';
+    for (const part of text.split(/(\/checkout\/[0-9a-f-]{36})/)) {
+      if (part.startsWith('/checkout/')) {
+        const a = Object.assign(document.createElement('a'), { href: part, target: '_blank', textContent: 'Open checkout' });
+        div.append(a);
+      } else div.append(part);
+    }
+    log.append(div);
+    log.scrollTop = log.scrollHeight;
+    return div;
+  }
+  add('Assalam o alaikum! I can show you upcoming events and book your tickets. How can I help?');
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const message = t.value.trim();
+    if (!message) return;
+    t.value = '';
+    add(message, 'me');
+    const waiting = add('Typing…');
+    let reply = 'Could not reach the server. Is it running?';
+    try {
+      const r = await fetch('/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId, message }) });
+      reply = (await r.json()).reply;
+    } catch {}
+    waiting.remove();
+    add(reply);
+  };
+</script>
+</html>
