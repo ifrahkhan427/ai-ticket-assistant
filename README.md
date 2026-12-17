@@ -1,7 +1,7 @@
 # AI Ticket Assistant
 
 A chat assistant that sells event tickets in English, Urdu and Roman Urdu. Demo project: no real payments.
-
+Demo video: https://youtu.be/4LSJsVRKdug
 ## Features
 - Books seats through Gemini function calling
 - Stores bookings in Firestore, using transactions to prevent overselling
